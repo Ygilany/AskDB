@@ -50,6 +50,16 @@ vi.mock("@askdb/postgres", async (importOriginal) => {
   };
 });
 
+// The real `mysql2` module, as `@askdb/mysql`'s own catalog runner imports it: only the parity test
+// below calls that runner, so only it reaches this.
+const mysql2Driver = vi.hoisted(() => ({ connectError: undefined as Error | undefined }));
+vi.mock("mysql2/promise", () => {
+  const createConnection = async () => {
+    throw mysql2Driver.connectError;
+  };
+  return { default: { createConnection }, createConnection };
+});
+
 vi.mock("@askdb/mysql", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@askdb/mysql")>();
   return {
@@ -333,29 +343,28 @@ describe("studio execute safety", () => {
     expect(captured.mysqlQueries).toEqual([]);
   });
 
-  // mysql2 3.26+ refuses to fetch the RSA key without TLS (#1118). The Playground must name the
-  // fixes safest first instead of mysql2's own wording, and never opt in for the user.
-  it("mysql explains PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED with the fixes in order of safety", async () => {
-    captured.mysqlConnectError = Object.assign(
+  // mysql2 3.26+ refuses to fetch the RSA key without TLS (#1118). The Playground must give the
+  // advice `askdb introspect` gives for the same driver error (its content is owned and tested in
+  // `@askdb/mysql`), not mysql2's own wording.
+  it("mysql explains PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED in the words of @askdb/mysql's catalog runner", async () => {
+    const driverError = Object.assign(
       new Error("Server requested authentication using caching_sha2_password, which needs the server's RSA public key."),
       { code: "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED" },
     );
+    captured.mysqlConnectError = driverError;
+    mysql2Driver.connectError = driverError;
+    const { createMysqlCatalogQueryRunner } = await vi.importActual<typeof import("@askdb/mysql")>("@askdb/mysql");
+    const runnerError = await createMysqlCatalogQueryRunner("mysql://localhost/db")("SELECT 1").catch((e: unknown) => e);
+    expect((runnerError as Error).name).toBe("AskDbError");
+
     const result = await EXECUTE_DRIVER_REGISTRY.mysql.execute({
       connectionString: "mysql://localhost/db",
       sql: "SELECT 1",
       params: [],
       projectRoot,
     });
-    expect(result.ok).toBe(false);
-    const error = (result as { error: string }).error;
-    const tls = error.indexOf("ssl=%7B%7D");
-    const trustedKey = error.indexOf("serverPublicKey=");
-    const optIn = error.indexOf("allowPublicKeyRetrieval=true");
-    expect(tls).toBeGreaterThan(-1);
-    expect(trustedKey).toBeGreaterThan(tls);
-    expect(optIn).toBeGreaterThan(trustedKey);
-    expect(error).toMatch(/trusted local network only, add `allowPublicKeyRetrieval=true`/);
-    expect(captured.mysql2.calledWith).toEqual({ resolveFrom: projectRoot });
+
+    expect(result).toEqual({ ok: false, error: (runnerError as Error).message });
     expect(captured.mysqlQueries).toEqual([]);
   });
 

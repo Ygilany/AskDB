@@ -39,15 +39,16 @@ export function isMysql2DriverInstalled(options?: DriverLoadOptions): boolean {
 
 /**
  * mysql2 3.26+ won't fetch the server's RSA public key over a connection without TLS, so a plain
- * `mysql://` login to a MySQL 8+ `caching_sha2_password` account fails with this code (#1118).
+ * `mysql://` login to a MySQL 8+ `caching_sha2_password` (or `sha256_password`) account fails with this code (#1118).
  * AskDB never opts in for the host: it names the fixes, safest first. Studio's execute path words
  * the same advice (`apps/studio/src/execute-registry.ts`).
  */
 const PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED = "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED";
 
 const PUBLIC_KEY_RETRIEVAL_MESSAGE =
-  "Can't log in to MySQL: the account uses `caching_sha2_password`, which needs the server's RSA public key, " +
-  "and `mysql2` won't fetch that key over a connection without TLS (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED). " +
+  "Can't log in to MySQL: the account's authentication plugin (`caching_sha2_password` or `sha256_password`) " +
+  "needs the server's RSA public key, and `mysql2` won't fetch that key over a connection without TLS " +
+  "(PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED). " +
   "Fix it with one of these, safest first: " +
   "(1) connect over TLS by adding `ssl=%7B%7D` (`ssl={}`, percent-encoded) to the URL query; " +
   "(2) pass the server's trusted key by adding `serverPublicKey=<the PEM, percent-encoded>`; " +

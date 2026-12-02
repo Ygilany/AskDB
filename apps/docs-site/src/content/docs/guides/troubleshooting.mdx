@@ -328,7 +328,7 @@ See [Configuration — Studio execute](/reference/config/#studio-execute-configu
 
 ### `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` on connection
 
-AskDB shows it as `Can't log in to MySQL: the account uses caching_sha2_password, …`, from `askdb introspect` or from Studio's **Execute Query**. A MySQL 8 account on the default `caching_sha2_password` plugin can need the server's RSA public key to log in. `mysql2` 3.26 and later won't fetch that key over a connection without TLS, so a plain `mysql://` URL fails. MariaDB isn't affected.
+AskDB shows it as `Can't log in to MySQL: … (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED)`, from `askdb introspect` or from Studio's **Execute Query**. A MySQL 8 account on the default `caching_sha2_password` plugin, or on `sha256_password`, can need the server's RSA public key to log in. `mysql2` 3.26 and later won't fetch that key over a connection without TLS, so a plain `mysql://` URL fails. MariaDB isn't affected.
 
 AskDB never turns the key fetch on for you. Each fix is a query parameter on the same URL, for `--url`, `providerConfig.mysql.databaseUrl` or `studio.execute.databaseUrl`. Use the first one your setup allows:
 
