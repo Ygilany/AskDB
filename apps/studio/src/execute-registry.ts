@@ -320,6 +320,30 @@ async function applyMysqlTimeout(conn: Mysql2Connection, timeoutMs: number): Pro
   }
 }
 
+/**
+ * mysql2 3.26+ won't fetch the server's RSA public key over a connection without TLS, so a plain
+ * `mysql://` login to a MySQL 8+ `caching_sha2_password` (or `sha256_password`) account fails with this code (#1118).
+ * Studio never opts in for the user: it names the fixes, safest first, in the words
+ * `@askdb/mysql`'s catalog runner uses (`packages/mysql/src/exec/mysql.ts`).
+ */
+const MYSQL_PUBLIC_KEY_RETRIEVAL_MESSAGE =
+  "Can't log in to MySQL: the account's authentication plugin (`caching_sha2_password` or `sha256_password`) " +
+  "needs the server's RSA public key, and `mysql2` won't fetch that key over a connection without TLS " +
+  "(PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED). " +
+  "Fix it with one of these, safest first: " +
+  "(1) connect over TLS by adding `ssl=%7B%7D` (`ssl={}`, percent-encoded) to the URL query; " +
+  "(2) pass the server's trusted key by adding `serverPublicKey=<the PEM, percent-encoded>`; " +
+  "(3) on a trusted local network only, add `allowPublicKeyRetrieval=true`, " +
+  "which lets anyone on the network path substitute their own key and recover the password. " +
+  "See https://askdb.tools/guides/troubleshooting/#public_key_retrieval_not_allowed-on-connection";
+
+function mysqlConnectErrorResponse(err: unknown): ExecuteResponse {
+  if ((err as { code?: unknown } | null)?.code === "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED") {
+    return { ok: false, error: MYSQL_PUBLIC_KEY_RETRIEVAL_MESSAGE };
+  }
+  return errorResponse(err);
+}
+
 async function executeMySQL(input: StudioExecuteInput): Promise<ExecuteResponse> {
   const { connectionString, sql, params, projectRoot } = input;
   const { timeoutMs, maxRows, fetchLimit } = resolveLimits(input);
@@ -342,7 +366,7 @@ async function executeMySQL(input: StudioExecuteInput): Promise<ExecuteResponse>
       connectTimeout: timeoutMs,
     });
   } catch (err) {
-    return errorResponse(err);
+    return mysqlConnectErrorResponse(err);
   }
   const startMs = Date.now();
   try {

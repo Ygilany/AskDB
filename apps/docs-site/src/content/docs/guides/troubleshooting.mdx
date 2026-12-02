@@ -17,6 +17,7 @@ Errors are grouped by where they appear:
 | [SQL generation](#sql-generation) | A declined question, a `SqlValidationError` rule, SQL that names a missing column or answers the wrong question. |
 | [Model and API keys](#model-and-api-keys) | A missing API key or AI SDK package, a refused model call. |
 | [Studio](#studio) | A missing driver, Studio execute off or unconfigured. |
+| [MySQL](#mysql) | A login that needs the server's RSA public key. |
 | [SQL Server](#sql-server) | A self-signed certificate error. |
 | [Tenant scope](#tenant-scope) | A `TenantScopeError`, a tenant policy that doesn't match the schema, a `TenantGuardrailError`, a `QueryParameterError`. |
 | [RAG](#rag) | A retriever that is set but unused, retrieval that misses tables. |
@@ -322,6 +323,38 @@ Set both in `askdb.config.ts`, and restart Studio. Studio runs the generated SQL
 The provider comes from `studio.execute.provider`, or the active `introspection.provider` when it's a live engine. If both are set and the query still can't connect, check that the database is reachable from your machine.
 
 See [Configuration — Studio execute](/reference/config/#studio-execute-configuration) for the full resolution order.
+
+## MySQL
+
+### `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` on connection
+
+AskDB shows it as `Can't log in to MySQL: … (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED)`, from `askdb introspect` or from Studio's **Execute Query**. A MySQL 8 account on the default `caching_sha2_password` plugin, or on `sha256_password`, can need the server's RSA public key to log in. `mysql2` 3.26 and later won't fetch that key over a connection without TLS, so a plain `mysql://` URL fails. MariaDB isn't affected.
+
+AskDB never turns the key fetch on for you. Each fix is a query parameter on the same URL, for `--url`, `providerConfig.mysql.databaseUrl` or `studio.execute.databaseUrl`. Use the first one your setup allows:
+
+1. **Connect over TLS.** Add `ssl={}`, percent-encoded as `ssl=%7B%7D`. `mysql2` then checks the server's certificate against the CAs Node trusts.
+2. **Pass the server's public key.** Copy the key file from the server: `public_key.pem` in its data directory, unless `caching_sha2_password_public_key_path` names another file. Add it as `serverPublicKey`, percent-encoded.
+3. **Allow the key fetch, on a trusted local network only.** Anyone on the network path can substitute their own key and recover the password. Add `allowPublicKeyRetrieval=true`.
+
+One URL for each fix, in the same order:
+
+```text
+mysql://user:pass@host:3306/app?ssl=%7B%7D
+mysql://user:pass@host:3306/app?serverPublicKey=<the key file, percent-encoded>
+mysql://user:pass@127.0.0.1:3306/app?allowPublicKeyRetrieval=true
+```
+
+To percent-encode the key file for the second URL, run:
+
+```bash
+node -p 'encodeURIComponent(require("fs").readFileSync("public_key.pem", "utf8"))'
+```
+
+Details:
+
+- **A server certificate from your own CA.** With `ssl=%7B%7D`, `mysql2` rejects a certificate Node doesn't trust. Point `NODE_EXTRA_CA_CERTS` at your CA's PEM file before you run `askdb` or Studio.
+- **An older `mysql2`.** Before 3.26, `mysql2` doesn't know `allowPublicKeyRetrieval`. It prints `Ignoring invalid configuration option` and connects without it.
+- **Why it can work once and fail later.** The server caches a successful login, and a cached login needs no key. A server restart or `FLUSH PRIVILEGES` clears the cache.
 
 ## SQL Server
 
