@@ -333,6 +333,32 @@ describe("studio execute safety", () => {
     expect(captured.mysqlQueries).toEqual([]);
   });
 
+  // mysql2 3.26+ refuses to fetch the RSA key without TLS (#1118). The Playground must name the
+  // fixes safest first instead of mysql2's own wording, and never opt in for the user.
+  it("mysql explains PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED with the fixes in order of safety", async () => {
+    captured.mysqlConnectError = Object.assign(
+      new Error("Server requested authentication using caching_sha2_password, which needs the server's RSA public key."),
+      { code: "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED" },
+    );
+    const result = await EXECUTE_DRIVER_REGISTRY.mysql.execute({
+      connectionString: "mysql://localhost/db",
+      sql: "SELECT 1",
+      params: [],
+      projectRoot,
+    });
+    expect(result.ok).toBe(false);
+    const error = (result as { error: string }).error;
+    const tls = error.indexOf("ssl=%7B%7D");
+    const trustedKey = error.indexOf("serverPublicKey=");
+    const optIn = error.indexOf("allowPublicKeyRetrieval=true");
+    expect(tls).toBeGreaterThan(-1);
+    expect(trustedKey).toBeGreaterThan(tls);
+    expect(optIn).toBeGreaterThan(trustedKey);
+    expect(error).toMatch(/trusted local network only, add `allowPublicKeyRetrieval=true`/);
+    expect(captured.mysql2.calledWith).toEqual({ resolveFrom: projectRoot });
+    expect(captured.mysqlQueries).toEqual([]);
+  });
+
   it("executeDialectFor honors a same-family dialect override only", () => {
     expect(executeDialectFor("mysql", "mariadb").id).toBe("mariadb");
     expect(executeDialectFor("postgres", "cockroachdb").id).toBe("cockroachdb");

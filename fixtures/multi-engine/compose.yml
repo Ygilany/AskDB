@@ -31,6 +31,9 @@ services:
 
   mysql:
     image: mysql:8.4
+    # mysql_native_password for every login, root included, so a driver without TLS logs in
+    # without the server's RSA key (mysql2 3.26+ refuses to fetch it; #1118, dataset/ddl/mysql.sql).
+    command: ["--mysql-native-password=ON", "--authentication-policy=mysql_native_password"]
     environment:
       MYSQL_ROOT_PASSWORD: fixture_owner
     ports:

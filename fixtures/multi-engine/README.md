@@ -24,6 +24,8 @@ Suites that use the fixture run when `ASKDB_FIXTURE_HOST` is set (to `127.0.0.1`
 | SQL Server 2022 | 11433 | `sa` / `Fixture.Owner.2026` | `fixture_reader` / `Fixture.Reader.2026` | `askdb_fixture` (same schemas) |
 | SQLite | file | — | opened read-only | `fixtures/multi-engine/.data/multi-engine.sqlite` |
 
+MySQL's two logins use `mysql_native_password`, not MySQL 8's default `caching_sha2_password`. `mysql2` 3.26 and later won't fetch a `caching_sha2_password` account's RSA key over a connection without TLS, and the fixture's URLs carry no driver options (#1118).
+
 The ports avoid the repo's other fixtures and CI services (5432, 5434, 3306, 1433). SQL Server runs as `linux/amd64`; on Apple Silicon, Docker Desktop runs it under Rosetta.
 
 ### Running a second copy

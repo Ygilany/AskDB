@@ -37,6 +37,31 @@ export function isMysql2DriverInstalled(options?: DriverLoadOptions): boolean {
   return isDriverInstalled("mysql2", options);
 }
 
+/**
+ * mysql2 3.26+ won't fetch the server's RSA public key over a connection without TLS, so a plain
+ * `mysql://` login to a MySQL 8+ `caching_sha2_password` account fails with this code (#1118).
+ * AskDB never opts in for the host: it names the fixes, safest first. Studio's execute path words
+ * the same advice (`apps/studio/src/execute-registry.ts`).
+ */
+const PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED = "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED";
+
+const PUBLIC_KEY_RETRIEVAL_MESSAGE =
+  "Can't log in to MySQL: the account uses `caching_sha2_password`, which needs the server's RSA public key, " +
+  "and `mysql2` won't fetch that key over a connection without TLS (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED). " +
+  "Fix it with one of these, safest first: " +
+  "(1) connect over TLS by adding `ssl=%7B%7D` (`ssl={}`, percent-encoded) to the URL query; " +
+  "(2) pass the server's trusted key by adding `serverPublicKey=<the PEM, percent-encoded>`; " +
+  "(3) on a trusted local network only, add `allowPublicKeyRetrieval=true`, " +
+  "which lets anyone on the network path substitute their own key and recover the password. " +
+  "See https://askdb.tools/guides/troubleshooting/#public_key_retrieval_not_allowed-on-connection";
+
+function translateConnectError(e: unknown): unknown {
+  if ((e as { code?: unknown } | null)?.code === PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED) {
+    return new AskDbError(PUBLIC_KEY_RETRIEVAL_MESSAGE, e);
+  }
+  return e;
+}
+
 async function runMysqlCatalogQuery(
   connectionString: string,
   sql: string,
@@ -44,7 +69,12 @@ async function runMysqlCatalogQuery(
   options?: DriverLoadOptions,
 ): Promise<CatalogQueryResult> {
   const mysql = await loadMysql2Driver(options);
-  const connection = await mysql.createConnection(connectionString);
+  let connection: Awaited<ReturnType<typeof mysql.createConnection>>;
+  try {
+    connection = await mysql.createConnection(connectionString);
+  } catch (e) {
+    throw translateConnectError(e);
+  }
   try {
     // information_schema is read-only by construction; we still force-disable
     // the multi-statement protocol via mysql2 defaults and don't open a tx.
