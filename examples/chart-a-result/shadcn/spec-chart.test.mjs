@@ -33,16 +33,16 @@ before(async () => {
   // `aspect-video`, through both ways Recharts reads it: clientWidth and clientHeight (3.11.3 on)
   // and getBoundingClientRect() (earlier 3.x).
   // A ResizeObserver that never fires keeps it at that size.
-  const sized = (element) => element.classList.contains("recharts-responsive-container");
+  const isResponsiveContainer = (element) => element.classList.contains("recharts-responsive-container");
   const proto = window.HTMLElement.prototype;
   const measure = proto.getBoundingClientRect;
   proto.getBoundingClientRect = function () {
-    if (!sized(this)) return measure.call(this);
+    if (!isResponsiveContainer(this)) return measure.call(this);
     return { x: 0, y: 0, top: 0, left: 0, right: 640, bottom: 360, width: 640, height: 360, toJSON() {} };
   };
   for (const [name, size] of [["clientWidth", 640], ["clientHeight", 360]]) {
     const { get } = Object.getOwnPropertyDescriptor(window.Element.prototype, name) ?? Object.getOwnPropertyDescriptor(proto, name);
-    Object.defineProperty(proto, name, { configurable: true, get() { return sized(this) ? size : get.call(this); } });
+    Object.defineProperty(proto, name, { configurable: true, get() { return isResponsiveContainer(this) ? size : get.call(this); } });
   }
   globalThis.ResizeObserver = class {
     observe() {}
