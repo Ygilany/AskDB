@@ -100,7 +100,7 @@ jobs:
       # - When two jobs build the same changed package at once, both upload it and the second
       #   upload logs a "Cache not saved" warning. It is harmless: the first upload is the entry.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Build all packages
@@ -143,7 +143,7 @@ jobs:
       # Reads and writes Turbo's remote cache; see the build job. A package whose lint inputs
       # haven't changed replays its last passing lint.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Lint + typecheck
@@ -340,7 +340,7 @@ jobs:
       # (turbo.json `test`: its files, fixtures, the env above) haven't changed replays its last
       # passing run, and the test summary lists it as cached.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Create SQL Server test database
@@ -412,7 +412,7 @@ jobs:
       # smoke:install builds through Turbo (scripts/pack-tarballs.sh runs `pnpm build`), so it
       # replays builds from Turbo's remote cache. Read-only; see the build job.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Read Turbo's remote cache without writing to it
@@ -492,7 +492,7 @@ jobs:
       # `lab:use .` builds through Turbo (scripts/pack-tarballs.sh runs `pnpm build`), so it
       # replays builds from Turbo's remote cache. Read-only; see the build job.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Read Turbo's remote cache without writing to it
@@ -549,7 +549,7 @@ jobs:
 
       # Read-only, like the shards; see the build job.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Read Turbo's remote cache without writing to it
@@ -642,7 +642,7 @@ jobs:
       # `pnpm e2e` builds what the replays drive (`e2e` depends on `^build`) and replays those
       # builds from Turbo's remote cache. Read-only; see the build job.
       - name: Set up Turbo's remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
         continue-on-error: true
 
       - name: Read Turbo's remote cache without writing to it
