@@ -116,7 +116,13 @@ FROM billing.`order` o
 GROUP BY o.agency_id;
 
 -- Read-only login used by hosts to execute generated SQL and to introspect.
-CREATE USER IF NOT EXISTS 'fixture_reader'@'%' IDENTIFIED BY 'fixture_reader';
+-- Both fixture logins use mysql_native_password (compose.yml turns the plugin on): mysql2 3.26+
+-- won't fetch a caching_sha2_password account's RSA key over a connection without TLS, and the
+-- fixture's URLs stay plain so the lab's isolated-fixture guard accepts them (#1118). The ALTERs
+-- move a data volume created before this change; a new volume already creates root this way.
+CREATE USER IF NOT EXISTS 'fixture_reader'@'%' IDENTIFIED WITH mysql_native_password BY 'fixture_reader';
+ALTER USER 'fixture_reader'@'%' IDENTIFIED WITH mysql_native_password BY 'fixture_reader';
+ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'fixture_owner';
 GRANT SELECT, SHOW VIEW ON org.* TO 'fixture_reader'@'%';
 GRANT SELECT, SHOW VIEW ON people.* TO 'fixture_reader'@'%';
 GRANT SELECT, SHOW VIEW ON billing.* TO 'fixture_reader'@'%';
