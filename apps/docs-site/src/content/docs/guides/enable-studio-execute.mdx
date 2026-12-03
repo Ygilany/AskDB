@@ -112,6 +112,7 @@ The rows appear under **Results**, with a line such as `25 rows · 6ms`. If the 
 | **no URL** (or **no file**) next to the button | `databaseUrl` (or `file`) is unset, or its variable is empty in `.env`. |
 | **pg missing** (or another driver) | Install the driver (step 3). |
 | `SQL rejected by the read-only guardrail (SQL_MULTI_STATEMENT): …` | AskDB's SQL checks refused the statement, before it reached the database. The rule in parentheses says why. |
+| `Can't log in to MySQL: … (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED)` | `mysql2` 3.26 and later need TLS, or another fix, to log in to that MySQL account. [Fix common errors](/guides/troubleshooting/#public_key_retrieval_not_allowed-on-connection) lists the fixes, safest first. |
 | `canceling statement due to statement timeout` (Postgres), or `Query timed out after … ms.` | The query ran longer than `timeoutMs`. |
 
 ## Use with your agent
