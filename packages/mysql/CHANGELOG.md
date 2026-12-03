@@ -1,5 +1,16 @@
 # @askdb/mysql
 
+## 1.0.0-rc.4
+
+### Patch Changes
+
+- 58db5c1: Explain `mysql2` 3.26's `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` in AskDB's words. A MySQL 8 account on `caching_sha2_password` can need the server's RSA public key, and `mysql2` 3.26 and later won't fetch it over a connection without TLS, so `askdb introspect` with a plain `mysql://` URL failed with the driver's message. The catalog runner now throws an `AskDbError` that names the fixes, safest first: connect over TLS (`ssl=%7B%7D`), pass the server's key (`serverPublicKey`), or, on a trusted local network only, add `allowPublicKeyRetrieval=true` to the URL. The driver's error stays as `cause`. AskDB never turns the key fetch on for you.
+- 8feae53: Internal: remove unused imports and variables that the new repo-wide oxlint run found, and build zero-filled vectors with `Array.from`. No behavior changes.
+- Updated dependencies [5ce8b37]
+- Updated dependencies [8feae53]
+  - @askdb/core@1.0.0-rc.4
+  - @askdb/introspect@1.0.0-rc.4
+
 ## 1.0.0-rc.3
 
 ### Patch Changes
