@@ -37,6 +37,13 @@ overrides:
   #   lockfile: hosts that install @askdb/prisma resolve @prisma/config's own pin. Drop it once @prisma/config moves
   #   to effect >= 3.22.1.
   "@prisma/config>effect": ^3.22.1
+  # css-what: GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (parse()/stringify() stack overflow on deeply nested selectors) and
+  #   GHSA-4x64-245j-54h4 (raw CSS delimiters re-emitted from selectors), all moderate. Patched in 8.1.0.
+  #   Only in apps/docs-site (dev only, not published), through astro > svgo and svgo > css-select, which ask for ^7.0.0
+  #   (still so in svgo 4.1.0, the latest release on 2026-12-11). 8.0.0's only breaking change is ESM-only, which svgo's and
+  #   css-select's ESM builds import as before (and their CJS builds load through require(esm) on the Node floor).
+  #   Drop this once svgo and css-select depend on css-what >= 8.1.0.
+  css-what: ^8.1.0
 allowBuilds:
   '@prisma/engines': true
   better-sqlite3: true
