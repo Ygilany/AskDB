@@ -663,9 +663,6 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@js-joda/core@6.3.2':
-    resolution: {integrity: sha512-BVsYu84Gut8YTNR1v5/PnifmqXv4SVcfA/hVIM/mXADZfIocip/DfNppBtv+4am5hGH1XuH6FSoU8OHkBvZMeA==}
-
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
 
@@ -1496,8 +1493,8 @@ packages:
     resolution: {integrity: sha512-3RTvqKZcK/17jnJ8rMKFXbyNogywTs1z0gVPPwFsJGX46rkmUHOdIaSQ/aVO1rS7nH+soiXiWk7rvUXxndm8Dg==}
     engines: {node: '>=8.0.0'}
 
-  tedious@20.3.8:
-    resolution: {integrity: sha512-ZrJiwyGn340Sa0V0g37Xqj5bvmJ1riYwvEtg7zdm/lpw70f2ZNIQ2fvHmntU5fEOorWDa48Jo1oKYAuUP+rh7Q==}
+  tedious@20.4.4:
+    resolution: {integrity: sha512-aD5Uno/tUEp5Dqj3Ikc7nZEiHR4qv421pCz7ZdcME9Orc2Yh8hLFnbIApBJO7BGPxTyNDBGVUCJpcsk2ot6srg==}
     engines: {node: '>=22'}
 
   thread-stream@4.2.1:
@@ -2197,8 +2194,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@js-joda/core@6.3.2': {}
-
   '@oxc-project/types@0.156.0': {}
 
   '@pinojs/redact@0.4.0': {}
@@ -2273,7 +2268,7 @@ snapshots:
     dependencies:
       '@types/node': 22.20.7
       tarn: 3.1.2
-      tedious: 20.3.8
+      tedious: 20.4.4
     transitivePeerDependencies:
       - supports-color
 
@@ -2709,7 +2704,7 @@ snapshots:
       commander: 11.1.0
       debug: 4.4.3
       tarn: 3.1.2
-      tedious: 20.3.8
+      tedious: 20.4.4
     transitivePeerDependencies:
       - supports-color
 
@@ -2897,12 +2892,11 @@ snapshots:
 
   tarn@3.1.2: {}
 
-  tedious@20.3.8:
+  tedious@20.4.4:
     dependencies:
       '@azure/core-auth': 1.11.0
       '@azure/identity': 4.14.1
       '@azure/keyvault-keys': 4.10.2
-      '@js-joda/core': 6.3.2
       '@types/node': 22.20.7
       bl: 6.1.6
       iconv-lite: 0.7.3
